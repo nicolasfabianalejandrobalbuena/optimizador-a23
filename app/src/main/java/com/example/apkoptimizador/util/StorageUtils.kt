@@ -18,7 +18,7 @@ fun Context.scanLargeFiles(thresholdMb: Long): List<FileInfo> {
     dirs.add(filesDir)
     noBackupFilesDir?.let { dirs.add(it) }
     externalCacheDir?.let { dirs.add(it) }
-    externalFilesDirs.orEmpty().forEach { dirs.add(it) }
+    externalFilesDirs?.forEach { dirs.add(it) }
 
     dirs.filter { it.exists() }.forEach { collectLargeFiles(it, thresholdBytes, files) }
     return files.sortedByDescending { it.sizeBytes }
