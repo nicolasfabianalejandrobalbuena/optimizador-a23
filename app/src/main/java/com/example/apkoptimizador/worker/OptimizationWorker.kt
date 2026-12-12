@@ -28,13 +28,13 @@ class OptimizationWorker(context: Context, params: WorkerParameters) : Coroutine
 
     override suspend fun doWork(): Result {
         val context = applicationContext
-        val autoEnabled = read(context, AUTO_MODE_ENABLED) ?: true
+        val autoEnabled = context.read(AUTO_MODE_ENABLED) ?: true
         if (!autoEnabled) return Result.success()
 
-        val ramThreshold = read(context, RAM_THRESHOLD_PERCENT) ?: 15
-        val tempThreshold = read(context, TEMP_THRESHOLD_CELSIUS) ?: 40
-        val batteryLow = read(context, BATTERY_LOW_PERCENT) ?: 20
-        val largeFileThresholdMb = read(context, LARGE_FILE_THRESHOLD_MB) ?: 100
+        val ramThreshold = context.read(RAM_THRESHOLD_PERCENT) ?: 15
+        val tempThreshold = context.read(TEMP_THRESHOLD_CELSIUS) ?: 40
+        val batteryLow = context.read(BATTERY_LOW_PERCENT) ?: 20
+        val largeFileThresholdMb = context.read(LARGE_FILE_THRESHOLD_MB) ?: 100
 
         val stats = withContext(Dispatchers.Default) { DeviceStatsCollector.collect(context) }
 
@@ -62,13 +62,13 @@ class OptimizationWorker(context: Context, params: WorkerParameters) : Coroutine
             saveLargeFiles(context, largeFiles)
         }
 
-        write(context, LAST_OPTIMIZATION_TIMESTAMP, System.currentTimeMillis())
+        context.write(LAST_OPTIMIZATION_TIMESTAMP, System.currentTimeMillis())
         return Result.success()
     }
 
     private suspend fun saveLargeFiles(context: Context, files: List<FileInfo>) {
         val json = files.joinToString(";") { "${it.name}|${it.path}|${it.sizeBytes}|${it.lastModified}" }
-        write(context, com.example.apkoptimizador.data.LARGE_FILES_JSON, json)
+        context.write(com.example.apkoptimizador.data.LARGE_FILES_JSON, json)
     }
 
     private fun sendNotification(

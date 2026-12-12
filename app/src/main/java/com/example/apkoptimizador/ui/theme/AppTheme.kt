@@ -23,7 +23,7 @@ private val LightColorScheme = lightColorScheme(
 fun ApkOptimizadorTheme(
     content: @Composable () -> Unit
 ) {
-    val darkTheme = !isSystemInDarkTheme()
+    val darkTheme = isSystemInDarkTheme()
     val colorScheme = if (darkTheme) DarkColorScheme else LightColorScheme
     MaterialTheme(
         colorScheme = colorScheme,
