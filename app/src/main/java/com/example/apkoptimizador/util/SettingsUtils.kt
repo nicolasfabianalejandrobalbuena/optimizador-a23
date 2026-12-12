@@ -25,5 +25,24 @@ fun Context.openAppsSettings() {
 }
 
 fun Context.openStorageSettings() {
+    try {
+        val intent = Intent(Settings.ACTION_INTERNAL_STORAGE_SETTINGS)
+        if (intent.resolveActivity(packageManager) != null) {
+            startActivity(intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+            return
+        }
+    } catch (e: Exception) {
+        e.printStackTrace()
+    }
+    try {
+        val samsungIntent = packageManager.getLaunchIntentForPackage("com.samsung.android.lool")
+        if (samsungIntent != null) {
+            samsungIntent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            startActivity(samsungIntent)
+            return
+        }
+    } catch (e: Exception) {
+        e.printStackTrace()
+    }
     startActivity(Intent(Settings.ACTION_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
 }

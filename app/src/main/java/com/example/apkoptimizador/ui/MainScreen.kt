@@ -5,6 +5,7 @@ package com.example.apkoptimizador.ui
 import android.content.Context
 import android.content.Intent
 import android.provider.Settings
+import android.widget.Toast
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -49,7 +50,13 @@ fun MainScreen() {
 
     fun openGameBooster() {
         try {
-            val intent = Intent(Settings.ACTION_SETTINGS)
+            var intent = packageManager.getLaunchIntentForPackage("com.samsung.android.game.gamehome")
+            if (intent == null) {
+                intent = packageManager.getLaunchIntentForPackage("com.samsung.android.game.gametools")
+            }
+            if (intent == null) {
+                intent = Intent(Settings.ACTION_APPLICATION_SETTINGS)
+            }
             intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
             context.startActivity(intent)
         } catch (e: Exception) {
@@ -152,6 +159,7 @@ fun MainScreen() {
                                 if (checked) {
                                     context.deleteAppCache()
                                     refrescar()
+                                    Toast.makeText(context, "Modo Gamer Activado", Toast.LENGTH_SHORT).show()
                                 }
                             } catch (e: Exception) {
                                 e.printStackTrace()
@@ -181,6 +189,7 @@ fun MainScreen() {
                     onClick = {
                         try {
                             openGameBooster()
+                            Toast.makeText(context, "Abriendo Samsung Game Launcher...", Toast.LENGTH_SHORT).show()
                         } catch (e: Exception) {
                             e.printStackTrace()
                         }
@@ -197,8 +206,28 @@ fun MainScreen() {
 
             QuickActionsRow(
                 onClearCache = {
-                    context.deleteAppCache()
-                    refrescar()
+                    try {
+                        context.deleteAppCache()
+                        refrescar()
+                        Toast.makeText(context, "Optimizando RAM...", Toast.LENGTH_SHORT).show()
+                        val loolIntent = packageManager.getLaunchIntentForPackage("com.samsung.android.lool")
+                        if (loolIntent != null) {
+                            loolIntent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                            context.startActivity(loolIntent)
+                        } else {
+                            val memIntent = Intent(Settings.ACTION_MEMORY_CARD_SETTINGS)
+                            if (memIntent.resolveActivity(packageManager) != null) {
+                                memIntent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                                context.startActivity(memIntent)
+                            } else {
+                                val settingsIntent = Intent(Settings.ACTION_SETTINGS)
+                                settingsIntent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                                context.startActivity(settingsIntent)
+                            }
+                        }
+                    } catch (e: Exception) {
+                        e.printStackTrace()
+                    }
                 },
                 onBattery = { context.openBatterySettings() },
                 onApps = { context.openAppsSettings() },
@@ -206,10 +235,12 @@ fun MainScreen() {
                 onGameMode = {
                     scope.launch {
                         try {
-                            context.write(GAME_MODE_ENABLED, !gameMode)
-                            if (!gameMode) {
+                            val newMode = !gameMode
+                            context.write(GAME_MODE_ENABLED, newMode)
+                            if (newMode) {
                                 context.deleteAppCache()
                                 refrescar()
+                                Toast.makeText(context, "Modo Gamer Activado", Toast.LENGTH_SHORT).show()
                             }
                         } catch (e: Exception) {
                             e.printStackTrace()
