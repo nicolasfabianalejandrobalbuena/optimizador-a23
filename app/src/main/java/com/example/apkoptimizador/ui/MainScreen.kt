@@ -50,9 +50,9 @@ fun MainScreen() {
 
     fun openGameBooster() {
         try {
-            var intent = packageManager.getLaunchIntentForPackage("com.samsung.android.game.gamehome")
+            var intent = context.packageManager.getLaunchIntentForPackage("com.samsung.android.game.gamehome")
             if (intent == null) {
-                intent = packageManager.getLaunchIntentForPackage("com.samsung.android.game.gametools")
+                intent = context.packageManager.getLaunchIntentForPackage("com.samsung.android.game.gametools")
             }
             if (intent == null) {
                 intent = Intent(Settings.ACTION_APPLICATION_SETTINGS)
@@ -210,13 +210,13 @@ fun MainScreen() {
                         context.deleteAppCache()
                         refrescar()
                         Toast.makeText(context, "Optimizando RAM...", Toast.LENGTH_SHORT).show()
-                        val loolIntent = packageManager.getLaunchIntentForPackage("com.samsung.android.lool")
+                        val loolIntent = context.packageManager.getLaunchIntentForPackage("com.samsung.android.lool")
                         if (loolIntent != null) {
                             loolIntent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
                             context.startActivity(loolIntent)
                         } else {
                             val memIntent = Intent(Settings.ACTION_MEMORY_CARD_SETTINGS)
-                            if (memIntent.resolveActivity(packageManager) != null) {
+                            if (memIntent.resolveActivity(context.packageManager) != null) {
                                 memIntent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
                                 context.startActivity(memIntent)
                             } else {
