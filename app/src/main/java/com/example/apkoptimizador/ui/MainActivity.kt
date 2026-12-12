@@ -15,7 +15,11 @@ class MainActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        (application as App).defaults()
+        try {
+            (application as App).defaults()
+        } catch (e: Exception) {
+            e.printStackTrace()
+        }
         setContent {
             ApkOptimizadorTheme {
                 Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {

@@ -50,7 +50,11 @@ fun MainScreen() {
     }
 
     LaunchedEffect(Unit) {
-        refrescar()
+        try {
+            refrescar()
+        } catch (e: Exception) {
+            e.printStackTrace()
+        }
     }
 
     val stats = statsState.value ?: DeviceStats()
