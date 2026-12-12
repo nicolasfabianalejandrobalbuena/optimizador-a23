@@ -20,9 +20,9 @@ val LARGE_FILE_THRESHOLD_MB: Preferences.Key<Long> = longPreferencesKey("large_f
 val LAST_OPTIMIZATION_TIMESTAMP: Preferences.Key<Long> = longPreferencesKey("last_optimization_timestamp")
 val LARGE_FILES_JSON: Preferences.Key<String> = stringPreferencesKey("large_files_json")
 
-private val Context.dataStore: DataStore<Preferences> by preferencesDataStore(name = "app_optimizer_prefs")
+val Context.dataStore: DataStore<Preferences> by preferencesDataStore(name = "app_optimizer_prefs")
 
-fun Context.defaults() {
+suspend fun Context.defaults() {
     dataStore.edit { preferences ->
         preferences[AUTO_MODE_ENABLED] = true
         preferences[RAM_THRESHOLD_PERCENT] = 15

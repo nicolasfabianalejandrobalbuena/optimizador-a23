@@ -15,15 +15,15 @@ fun StatsCards(stats: DeviceStats) {
         modifier = Modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.spacedBy(8.dp)
     ) {
-        StatCard(title = "RAM libre", value = "${String.format("%.0f", stats.ramAvailablePercent)}%", subtitle = "${formatBytes(stats.ramAvailableBytes)} / ${formatBytes(stats.ramTotalBytes)}", modifier = weight(1f))
-        StatCard(title = "Temp. batería", value = "${String.format("%.1f", stats.batteryTemperatureCelsius)}°C", subtitle = "Voltaje: ${stats.batteryVoltageMillivolts} mV", modifier = weight(1f))
-        StatCard(title = "Salud", value = stats.batteryHealthDescription, subtitle = "Carga: ${stats.batteryLevelPercent}%", modifier = weight(1f))
-        StatCard(title = "Almacenamiento", value = "${String.format("%.0f", stats.storageFreePercent)}% libre", subtitle = "${formatBytes(stats.storageFreeBytes)} / ${formatBytes(stats.storageTotalBytes)}", modifier = weight(1f))
+        StatCard(title = "RAM libre", value = "${String.format("%.0f", stats.ramAvailablePercent)}%", subtitle = "${formatBytes(stats.ramAvailableBytes)} / ${formatBytes(stats.ramTotalBytes)}", modifier = Modifier.weight(1f))
+        StatCard(title = "Temp. batería", value = "${String.format("%.1f", stats.batteryTemperatureCelsius)}°C", subtitle = "Voltaje: ${stats.batteryVoltageMillivolts} mV", modifier = Modifier.weight(1f))
+        StatCard(title = "Salud", value = stats.batteryHealthDescription, subtitle = "Carga: ${stats.batteryLevelPercent}%", modifier = Modifier.weight(1f))
+        StatCard(title = "Almacenamiento", value = "${String.format("%.0f", stats.storageFreePercent)}% libre", subtitle = "${formatBytes(stats.storageFreeBytes)} / ${formatBytes(stats.storageTotalBytes)}", modifier = Modifier.weight(1f))
     }
 }
 
 @Composable
-private fun StatCard(title: String, value: String, subtitle: String, modifier: RowScope.Modifier = Modifier) {
+private fun StatCard(title: String, value: String, subtitle: String, modifier: Modifier = Modifier) {
     Card(
         modifier = modifier,
         elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
