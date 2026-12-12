@@ -58,6 +58,34 @@ class OptimizationWorker(context: Context, params: WorkerParameters) : Coroutine
             )
         }
 
+        try {
+            val shouldClean = stats.ramAvailablePercent < 20f || stats.batteryTemperatureCelsius > 38f
+            if (shouldClean) {
+                context.deleteAppCache()
+            }
+            val aiDiagnosis = buildString {
+                if (stats.ramAvailablePercent < 20f) {
+                    append("⚠️ IA: RAM crítica (${String.format("%.0f", stats.ramAvailablePercent)}%). Limpieza automática ejecutada. ")
+                } else if (stats.ramAvailablePercent < 40f) {
+                    append("ℹ️ IA: RAM moderada (${String.format("%.0f", stats.ramAvailablePercent)}%). Cierra apps en segundo plano. ")
+                }
+                if (stats.batteryTemperatureCelsius > 38f) {
+                    append("🌡️ IA: Temperatura alta (${String.format("%.1f", stats.batteryTemperatureCelsius)}°C). Espera a enfriar. ")
+                } else if (stats.batteryTemperatureCelsius > 32f) {
+                    append("🌡️ IA: Temperatura elevada (${String.format("%.1f", stats.batteryTemperatureCelsius)}°C). ")
+                }
+                if (stats.storageFreePercent < 15f) {
+                    append("💾 IA: Almacenamiento bajo (${String.format("%.0f", stats.storageFreePercent)}%). Libera espacio. ")
+                }
+                if (isEmpty()) {
+                    append("🎯 IA: Sistema óptimo para juegos. ")
+                }
+            }
+            sendNotification(context, "Asistente IA Optimizador", aiDiagnosis, "IA_DIAGNOSIS")
+        } catch (e: Exception) {
+            e.printStackTrace()
+        }
+
         val largeFiles = withContext(Dispatchers.Default) { context.scanLargeFiles(largeFileThresholdMb) }
         if (largeFiles.isNotEmpty()) {
             saveLargeFiles(context, largeFiles)

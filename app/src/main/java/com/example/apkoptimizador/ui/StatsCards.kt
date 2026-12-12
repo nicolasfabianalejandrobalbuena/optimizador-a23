@@ -11,14 +11,25 @@ import com.example.apkoptimizador.model.DeviceStats
 
 @Composable
 fun StatsCards(stats: DeviceStats) {
-    Row(
+    Column(
         modifier = Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.spacedBy(8.dp)
+        horizontalAlignment = Alignment.CenterHorizontally
     ) {
-        StatCard(title = "RAM libre", value = "${String.format("%.0f", stats.ramAvailablePercent)}%", subtitle = "${formatBytes(stats.ramAvailableBytes)} / ${formatBytes(stats.ramTotalBytes)}", modifier = Modifier.weight(1f))
-        StatCard(title = "Temp. batería", value = "${String.format("%.1f", stats.batteryTemperatureCelsius)}°C", subtitle = "Voltaje: ${stats.batteryVoltageMillivolts} mV", modifier = Modifier.weight(1f))
-        StatCard(title = "Salud", value = stats.batteryHealthDescription, subtitle = "Carga: ${stats.batteryLevelPercent}%", modifier = Modifier.weight(1f))
-        StatCard(title = "Almacenamiento", value = "${String.format("%.0f", stats.storageFreePercent)}% libre", subtitle = "${formatBytes(stats.storageFreeBytes)} / ${formatBytes(stats.storageTotalBytes)}", modifier = Modifier.weight(1f))
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            StatCard(title = "RAM libre", value = "${String.format("%.0f", stats.ramAvailablePercent)}%", subtitle = "${formatBytes(stats.ramAvailableBytes)} / ${formatBytes(stats.ramTotalBytes)}", modifier = Modifier.weight(1f))
+            StatCard(title = "Temp. batería", value = "${String.format("%.1f", stats.batteryTemperatureCelsius)}°C", subtitle = "Voltaje: ${stats.batteryVoltageMillivolts} mV", modifier = Modifier.weight(1f))
+        }
+        Spacer(modifier = Modifier.height(8.dp))
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            StatCard(title = "Salud", value = stats.batteryHealthDescription, subtitle = "Carga: ${stats.batteryLevelPercent}%", modifier = Modifier.weight(1f))
+            StatCard(title = "Almacenamiento", value = "${String.format("%.0f", stats.storageFreePercent)}% libre", subtitle = "${formatBytes(stats.storageFreeBytes)} / ${formatBytes(stats.storageTotalBytes)}", modifier = Modifier.weight(1f))
+        }
     }
 }
 

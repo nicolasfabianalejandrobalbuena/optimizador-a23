@@ -22,6 +22,7 @@ val BATTERY_LOW_PERCENT: Preferences.Key<Int> = intPreferencesKey("battery_low_p
 val LARGE_FILE_THRESHOLD_MB: Preferences.Key<Long> = longPreferencesKey("large_file_threshold_mb")
 val LAST_OPTIMIZATION_TIMESTAMP: Preferences.Key<Long> = longPreferencesKey("last_optimization_timestamp")
 val LARGE_FILES_JSON: Preferences.Key<String> = stringPreferencesKey("large_files_json")
+val GAME_MODE_ENABLED: Preferences.Key<Boolean> = booleanPreferencesKey("game_mode_enabled")
 
 val Context.dataStore: DataStore<Preferences> by preferencesDataStore(name = "app_optimizer_prefs")
 
@@ -34,6 +35,7 @@ fun Context.defaults() {
             preferences[BATTERY_LOW_PERCENT] = 20
             preferences[LARGE_FILE_THRESHOLD_MB] = 100
             preferences[LAST_OPTIMIZATION_TIMESTAMP] = System.currentTimeMillis()
+            preferences[GAME_MODE_ENABLED] = false
         }
     }
 }

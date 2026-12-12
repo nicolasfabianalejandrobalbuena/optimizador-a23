@@ -3,6 +3,8 @@
 package com.example.apkoptimizador.ui
 
 import android.content.Context
+import android.content.Intent
+import android.provider.Settings
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -17,6 +19,7 @@ import androidx.compose.ui.unit.dp
 import androidx.datastore.preferences.core.Preferences
 import androidx.compose.runtime.collectAsState
 import com.example.apkoptimizador.data.AUTO_MODE_ENABLED
+import com.example.apkoptimizador.data.GAME_MODE_ENABLED
 import com.example.apkoptimizador.data.dataStore
 import com.example.apkoptimizador.data.read
 import com.example.apkoptimizador.data.write
@@ -41,6 +44,49 @@ fun MainScreen() {
     val statsState = remember { mutableStateOf<DeviceStats?>(null) }
     val largeFilesState = remember { mutableStateOf<List<FileInfo>>(emptyList()) }
     val autoMode = context.rememberDataStoreValue(AUTO_MODE_ENABLED, true)
+    val gameMode = context.rememberDataStoreValue(GAME_MODE_ENABLED, false)
+
+    fun openGameBooster() {
+        try {
+            val intent = Intent(Settings.ACTION_SETTINGS)
+            intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            context.startActivity(intent)
+        } catch (e: Exception) {
+            e.printStackTrace()
+        }
+    }
+
+    fun getAIDiagnosis(stats: DeviceStats): String {
+        try {
+            val builder = StringBuilder()
+            if (stats.ramAvailablePercent < 20f) {
+                builder.append("⚠️ RAM crítica: ${String.format("%.0f", stats.ramAvailablePercent)}% libre. ")
+                builder.append("Limpieza recomendada para jugar. ")
+            } else if (stats.ramAvailablePercent < 40f) {
+                builder.append("ℹ️ RAM moderada: ${String.format("%.0f", stats.ramAvailablePercent)}% libre. ")
+                builder.append("Cierra apps en segundo plano para ganar rendimiento. ")
+            } else {
+                builder.append("✅ RAM óptima: ${String.format("%.0f", stats.ramAvailablePercent)}% libre para juegos. ")
+            }
+            if (stats.batteryTemperatureCelsius > 38f) {
+                builder.append("🌡️ Temperatura alta: ${String.format("%.1f", stats.batteryTemperatureCelsius)}°C. ")
+                builder.append("Espera a que se enfríe antes de jugar intenso. ")
+            } else if (stats.batteryTemperatureCelsius > 32f) {
+                builder.append("🌡️ Temperatura elevada: ${String.format("%.1f", stats.batteryTemperatureCelsius)}°C. ")
+            }
+            if (stats.storageFreePercent < 15f) {
+                builder.append("💾 Almacenamiento bajo: ${String.format("%.0f", stats.storageFreePercent)}% libre. ")
+                builder.append("Libera espacio para evitar lag. ")
+            }
+            if (builder.isEmpty()) {
+                builder.append("🎯 Sistema listo para jugar. Rendimiento óptimo detectado.")
+            }
+            return builder.toString()
+        } catch (e: Exception) {
+            e.printStackTrace()
+            return "Diagnóstico no disponible temporalmente."
+        }
+    }
 
     fun refrescar() = scope.launch {
         val stats = withContext(Dispatchers.Default) { DeviceStatsCollector.collect(context) }
@@ -90,6 +136,58 @@ fun MainScreen() {
                 }
             )
 
+            Spacer(modifier = Modifier.height(12.dp))
+
+            Row(
+                modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Switch(
+                    checked = gameMode,
+                    onCheckedChange = { checked ->
+                        scope.launch {
+                            try {
+                                context.write(GAME_MODE_ENABLED, checked)
+                                if (checked) {
+                                    context.deleteAppCache()
+                                    refrescar()
+                                }
+                            } catch (e: Exception) {
+                                e.printStackTrace()
+                            }
+                        }
+                    },
+                    colors = SwitchDefaults.colors(
+                        checkedTrackColor = MaterialTheme.colorScheme.primary,
+                        uncheckedTrackColor = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                )
+                Spacer(modifier = Modifier.width(12.dp))
+                Column {
+                    Text(
+                        text = "Modo Gamer (Game Booster)",
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.Bold
+                    )
+                    Text(
+                        text = if (gameMode) "Activo - Optimizado para juegos" else "Inactivo",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = if (gameMode) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+                Spacer(modifier = Modifier.weight(1f))
+                TextButton(
+                    onClick = {
+                        try {
+                            openGameBooster()
+                        } catch (e: Exception) {
+                            e.printStackTrace()
+                        }
+                    },
+                    content = { Text("Abrir Juegos") }
+                )
+            }
+
             Spacer(modifier = Modifier.height(16.dp))
 
             StatsCards(stats = stats)
@@ -103,8 +201,60 @@ fun MainScreen() {
                 },
                 onBattery = { context.openBatterySettings() },
                 onApps = { context.openAppsSettings() },
-                onStorage = { context.openStorageSettings() }
+                onStorage = { context.openStorageSettings() },
+                onGameMode = {
+                    scope.launch {
+                        try {
+                            context.write(GAME_MODE_ENABLED, !gameMode)
+                            if (!gameMode) {
+                                context.deleteAppCache()
+                                refrescar()
+                            }
+                        } catch (e: Exception) {
+                            e.printStackTrace()
+                        }
+                    }
+                }
             )
+
+            Spacer(modifier = Modifier.height(20.dp))
+
+            Card(
+                modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp),
+                elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
+            ) {
+                Column(
+                    modifier = Modifier.padding(16.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally
+                ) {
+                    Text(
+                        text = "🤖 Asistente IA Optimizador",
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.Bold,
+                        color = MaterialTheme.colorScheme.primary
+                    )
+                    Spacer(modifier = Modifier.height(8.dp))
+                    Text(
+                        text = getAIDiagnosis(stats),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurface
+                    )
+                    Spacer(modifier = Modifier.height(12.dp))
+                    if (stats.ramAvailablePercent < 20f || stats.batteryTemperatureCelsius > 38f) {
+                        FilledTonalButton(
+                            onClick = {
+                                try {
+                                    context.deleteAppCache()
+                                    refrescar()
+                                } catch (e: Exception) {
+                                    e.printStackTrace()
+                                }
+                            },
+                            content = { Text("Limpiar caché ahora") }
+                        )
+                    }
+                }
+            }
 
             Spacer(modifier = Modifier.height(20.dp))
 

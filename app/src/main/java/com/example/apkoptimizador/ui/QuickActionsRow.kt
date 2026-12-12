@@ -12,16 +12,34 @@ fun QuickActionsRow(
     onClearCache: () -> Unit,
     onBattery: () -> Unit,
     onApps: () -> Unit,
-    onStorage: () -> Unit
+    onStorage: () -> Unit,
+    onGameMode: () -> Unit
 ) {
-    Row(
-        modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp),
-        horizontalArrangement = Arrangement.spacedBy(8.dp)
+    Column(
+        modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp)
     ) {
-        ActionButton(text = "Liberar RAM", onClick = onClearCache, modifier = Modifier.weight(1f))
-        ActionButton(text = "Batería", onClick = onBattery, modifier = Modifier.weight(1f))
-        ActionButton(text = "Aplicaciones", onClick = onApps, modifier = Modifier.weight(1f))
-        ActionButton(text = "Almacenamiento", onClick = onStorage, modifier = Modifier.weight(1f))
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            ActionButton(text = "Liberar RAM", onClick = onClearCache, modifier = Modifier.weight(1f))
+            ActionButton(text = "Batería", onClick = onBattery, modifier = Modifier.weight(1f))
+        }
+        Spacer(modifier = Modifier.height(8.dp))
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            ActionButton(text = "Aplicaciones", onClick = onApps, modifier = Modifier.weight(1f))
+            ActionButton(text = "Almacenamiento", onClick = onStorage, modifier = Modifier.weight(1f))
+        }
+        Spacer(modifier = Modifier.height(8.dp))
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            ActionButton(text = "Modo Gamer", onClick = onGameMode, modifier = Modifier.weight(1f))
+        }
     }
 }
 
