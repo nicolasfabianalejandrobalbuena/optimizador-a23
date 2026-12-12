@@ -1,7 +1,7 @@
 package com.example.apkoptimizador.data
 
 import android.content.Context
-import androidx.datastore.preferences.core.DataStore
+import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.booleanPreferencesKey
@@ -20,9 +20,7 @@ val LARGE_FILE_THRESHOLD_MB: Preferences.Key<Long> = longPreferencesKey("large_f
 val LAST_OPTIMIZATION_TIMESTAMP: Preferences.Key<Long> = longPreferencesKey("last_optimization_timestamp")
 val LARGE_FILES_JSON: Preferences.Key<String> = stringPreferencesKey("large_files_json")
 
-val Context.dataStore: DataStore<Preferences> by lazy {
-    preferencesDataStore(this, "app_optimizer_prefs")
-}
+private val Context.dataStore: DataStore<Preferences> by preferencesDataStore(name = "app_optimizer_prefs")
 
 fun Context.defaults() {
     dataStore.edit { preferences ->

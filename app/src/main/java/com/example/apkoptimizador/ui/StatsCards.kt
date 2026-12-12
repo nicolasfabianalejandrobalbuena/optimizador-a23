@@ -5,6 +5,7 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.example.apkoptimizador.model.DeviceStats
 
@@ -14,17 +15,17 @@ fun StatsCards(stats: DeviceStats) {
         modifier = Modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.spacedBy(8.dp)
     ) {
-        StatCard(title = "RAM libre", value = "${stats.ramAvailablePercent.toString("0")}%", subtitle = "${formatBytes(stats.ramAvailableBytes)} / ${formatBytes(stats.ramTotalBytes)}")
-        StatCard(title = "Temp. batería", value = "${stats.batteryTemperatureCelsius.toString("0.0")}°C", subtitle = "Voltaje: ${stats.batteryVoltageMillivolts} mV")
-        StatCard(title = "Salud", value = stats.batteryHealthDescription, subtitle = "Carga: ${stats.batteryLevelPercent}%")
-        StatCard(title = "Almacenamiento", value = "${stats.storageFreePercent.toString("0")}% libre", subtitle = "${formatBytes(stats.storageFreeBytes)} / ${formatBytes(stats.storageTotalBytes)}")
+        StatCard(title = "RAM libre", value = "${String.format("%.0f", stats.ramAvailablePercent)}%", subtitle = "${formatBytes(stats.ramAvailableBytes)} / ${formatBytes(stats.ramTotalBytes)}", modifier = weight(1f))
+        StatCard(title = "Temp. batería", value = "${String.format("%.1f", stats.batteryTemperatureCelsius)}°C", subtitle = "Voltaje: ${stats.batteryVoltageMillivolts} mV", modifier = weight(1f))
+        StatCard(title = "Salud", value = stats.batteryHealthDescription, subtitle = "Carga: ${stats.batteryLevelPercent}%", modifier = weight(1f))
+        StatCard(title = "Almacenamiento", value = "${String.format("%.0f", stats.storageFreePercent)}% libre", subtitle = "${formatBytes(stats.storageFreeBytes)} / ${formatBytes(stats.storageTotalBytes)}", modifier = weight(1f))
     }
 }
 
 @Composable
-private fun StatCard(title: String, value: String, subtitle: String) {
+private fun StatCard(title: String, value: String, subtitle: String, modifier: RowScope.Modifier = Modifier) {
     Card(
-        modifier = Modifier.weight(1f),
+        modifier = modifier,
         elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
     ) {
         Column(

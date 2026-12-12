@@ -1,9 +1,13 @@
+@file:OptIn(ExperimentalMaterial3Api::class)
+
 package com.example.apkoptimizador.ui
 
 import android.content.Context
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -11,6 +15,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.datastore.preferences.core.Preferences
+import androidx.compose.runtime.collectAsState
 import com.example.apkoptimizador.data.AUTO_MODE_ENABLED
 import com.example.apkoptimizador.data.dataStore
 import com.example.apkoptimizador.data.read
@@ -101,7 +106,7 @@ fun MainScreen() {
             Text(
                 text = "Archivos grandes detectados (+100 MB)",
                 style = MaterialTheme.typography.titleMedium,
-                modifier = Modifier.padding(horizontal = 16.dp, top = 8.dp)
+                modifier = Modifier.padding(PaddingValues(horizontal = 16.dp, top = 8.dp))
             )
 
             if (largeFilesState.value.isEmpty()) {
@@ -130,7 +135,7 @@ fun MainScreen() {
                                         maxLines = 1
                                     )
                                     Text(
-                                        text = "${file.sizeMb.toString("0.##")} MB • ${file.modifiedString}",
+                                        text = "${String.format("%.2f", file.sizeMb)} MB • ${file.modifiedString}",
                                         style = MaterialTheme.typography.bodySmall,
                                         color = MaterialTheme.colorScheme.onSurfaceVariant
                                     )
@@ -155,12 +160,6 @@ fun MainScreen() {
 
 @Composable
 private fun <T> Context.rememberDataStoreValue(key: Preferences.Key<T>, default: T): T {
-    val state = remember { mutableStateOf(default) }
-    LaunchedEffect(key) {
-        dataStore.data.collect { prefs ->
-            val value = prefs[key] ?: default
-            withContext(Dispatchers.Main.immediate) { state.value = value }
-        }
-    }
-    return state.value
+    val valueFlow = dataStore.data.map { prefs -> prefs[key] ?: default }
+    return valueFlow.collectAsState(initial = default).value
 }

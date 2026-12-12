@@ -18,18 +18,18 @@ fun QuickActionsRow(
         modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp),
         horizontalArrangement = Arrangement.spacedBy(8.dp)
     ) {
-        ActionButton(text = "Liberar RAM", onClick = onClearCache)
-        ActionButton(text = "Batería", onClick = onBattery)
-        ActionButton(text = "Aplicaciones", onClick = onApps)
-        ActionButton(text = "Almacenamiento", onClick = onStorage)
+        ActionButton(text = "Liberar RAM", onClick = onClearCache, modifier = weight(1f))
+        ActionButton(text = "Batería", onClick = onBattery, modifier = weight(1f))
+        ActionButton(text = "Aplicaciones", onClick = onApps, modifier = weight(1f))
+        ActionButton(text = "Almacenamiento", onClick = onStorage, modifier = weight(1f))
     }
 }
 
 @Composable
-private fun ActionButton(text: String, onClick: () -> Unit) {
+private fun ActionButton(text: String, onClick: () -> Unit, modifier: RowScope.Modifier = Modifier) {
     FilledTonalButton(
         onClick = onClick,
-        modifier = Modifier.weight(1f)
+        modifier = modifier
     ) {
         Text(text = text)
     }

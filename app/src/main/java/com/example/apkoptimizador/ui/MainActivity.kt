@@ -8,6 +8,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.ui.Modifier
 import com.example.apkoptimizador.App
+import com.example.apkoptimizador.data.defaults
 import com.example.apkoptimizador.ui.theme.ApkOptimizadorTheme
 
 class MainActivity : ComponentActivity() {
