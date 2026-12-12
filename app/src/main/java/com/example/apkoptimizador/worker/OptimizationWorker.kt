@@ -19,6 +19,7 @@ import com.example.apkoptimizador.data.read
 import com.example.apkoptimizador.data.write
 import com.example.apkoptimizador.model.DeviceStats
 import com.example.apkoptimizador.model.FileInfo
+import com.example.apkoptimizador.util.DeviceStatsCollector
 import com.example.apkoptimizador.util.deleteAppCache
 import com.example.apkoptimizador.util.scanLargeFiles
 import kotlinx.coroutines.Dispatchers
@@ -39,7 +40,7 @@ class OptimizationWorker(context: Context, params: WorkerParameters) : Coroutine
         val stats = withContext(Dispatchers.Default) { DeviceStatsCollector.collect(context) }
 
         if (stats.ramAvailablePercent < ramThreshold.toFloat()) {
-            deleteAppCache(context)
+            context.deleteAppCache()
             sendNotification(
                 context,
                 "Memoria RAM baja",
