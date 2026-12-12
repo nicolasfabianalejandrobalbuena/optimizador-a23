@@ -41,5 +41,5 @@ private fun StatCard(title: String, value: String, subtitle: String, modifier: M
 
 private fun formatBytes(bytes: Long): String {
     val mb = bytes / 1024f / 1024f
-    return "${mb.toString("0.##")} MB"
+    return "${String.format("%.1f", mb)} MB"
 }

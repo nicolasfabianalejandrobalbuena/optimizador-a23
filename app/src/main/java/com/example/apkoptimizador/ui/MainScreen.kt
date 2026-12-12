@@ -29,6 +29,7 @@ import com.example.apkoptimizador.util.openBatterySettings
 import com.example.apkoptimizador.util.openStorageSettings
 import com.example.apkoptimizador.util.scanLargeFiles
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.io.File
@@ -106,7 +107,7 @@ fun MainScreen() {
             Text(
                 text = "Archivos grandes detectados (+100 MB)",
                 style = MaterialTheme.typography.titleMedium,
-                modifier = Modifier.padding(PaddingValues(horizontal = 16.dp, top = 8.dp))
+                modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 8.dp)
             )
 
             if (largeFilesState.value.isEmpty()) {

@@ -9,8 +9,11 @@ import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.datastore.preferences.core.preferencesDataStore
 import androidx.datastore.preferences.core.stringPreferencesKey
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.launch
 
 val AUTO_MODE_ENABLED: Preferences.Key<Boolean> = booleanPreferencesKey("auto_mode_enabled")
 val RAM_THRESHOLD_PERCENT: Preferences.Key<Int> = intPreferencesKey("ram_threshold_percent")
@@ -22,14 +25,16 @@ val LARGE_FILES_JSON: Preferences.Key<String> = stringPreferencesKey("large_file
 
 val Context.dataStore: DataStore<Preferences> by preferencesDataStore(name = "app_optimizer_prefs")
 
-suspend fun Context.defaults() {
-    dataStore.edit { preferences ->
-        preferences[AUTO_MODE_ENABLED] = true
-        preferences[RAM_THRESHOLD_PERCENT] = 15
-        preferences[TEMP_THRESHOLD_CELSIUS] = 40
-        preferences[BATTERY_LOW_PERCENT] = 20
-        preferences[LARGE_FILE_THRESHOLD_MB] = 100
-        preferences[LAST_OPTIMIZATION_TIMESTAMP] = System.currentTimeMillis()
+fun Context.defaults() {
+    CoroutineScope(Dispatchers.IO).launch {
+        dataStore.edit { preferences ->
+            preferences[AUTO_MODE_ENABLED] = true
+            preferences[RAM_THRESHOLD_PERCENT] = 15
+            preferences[TEMP_THRESHOLD_CELSIUS] = 40
+            preferences[BATTERY_LOW_PERCENT] = 20
+            preferences[LARGE_FILE_THRESHOLD_MB] = 100
+            preferences[LAST_OPTIMIZATION_TIMESTAMP] = System.currentTimeMillis()
+        }
     }
 }
 

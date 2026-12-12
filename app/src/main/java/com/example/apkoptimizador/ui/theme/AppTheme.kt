@@ -1,6 +1,6 @@
 package com.example.apkoptimizador.ui.theme
 
-import androidx.compose.foundation.isSystemInLightTheme
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
@@ -23,7 +23,7 @@ private val LightColorScheme = lightColorScheme(
 fun ApkOptimizadorTheme(
     content: @Composable () -> Unit
 ) {
-    val darkTheme = isSystemInLightTheme().not()
+    val darkTheme = !isSystemInDarkTheme()
     val colorScheme = if (darkTheme) DarkColorScheme else LightColorScheme
     MaterialTheme(
         colorScheme = colorScheme,
