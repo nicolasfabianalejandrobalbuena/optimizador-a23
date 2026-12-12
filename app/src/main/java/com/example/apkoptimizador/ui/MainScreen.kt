@@ -8,6 +8,7 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.datastore.preferences.core.Preferences
 import com.example.apkoptimizador.data.AUTO_MODE_ENABLED
@@ -152,6 +153,7 @@ fun MainScreen() {
     }
 }
 
+@Composable
 private fun <T> Context.rememberDataStoreValue(key: Preferences.Key<T>, default: T): T {
     val state = remember { mutableStateOf(default) }
     LaunchedEffect(key) {
